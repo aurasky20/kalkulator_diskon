@@ -156,6 +156,16 @@ async function muatRiwayat() {
   $("daftar-riwayat").replaceChildren(...data.map(buatItem));
   $("riwayat-kosong").hidden = data.length > 0;
   $("hapus-semua").hidden = data.length === 0;
+  $("jumlah-riwayat").textContent = data.length;
+  $("jumlah-riwayat").hidden = data.length === 0;
+}
+
+function aturPanel(buka) {
+  $("panel-riwayat").inert = !buka;
+  $("panel-riwayat").classList.toggle("terbuka", buka);
+  $("tirai").classList.toggle("terbuka", buka);
+  $("buka-riwayat").setAttribute("aria-expanded", String(buka));
+  document.body.classList.toggle("panel-terbuka", buka);
 }
 
 function isiForm(item) {
@@ -166,6 +176,7 @@ function isiForm(item) {
   $("nilai").value = item.nilai_diskon;
   if (nilaiBulat()) formatRibuan($("nilai"));
   $("mata-uang").value = item.mata_uang || "IDR";
+  aturPanel(false);
   tandaiPilihan();
   perbarui();
   $("harga").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -204,6 +215,14 @@ $("simpan").addEventListener("click", async () => {
   } finally {
     $("simpan").disabled = false;
   }
+});
+
+$("buka-riwayat").addEventListener("click", () => { aturPanel(true); $("tutup-riwayat").focus(); });
+const tutupPanel = () => { aturPanel(false); $("buka-riwayat").focus(); };
+// $("tutup-riwayat").addEventListener("click", tutupPanel);
+$("tirai").addEventListener("click", tutupPanel);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && $("panel-riwayat").classList.contains("terbuka")) tutupPanel();
 });
 
 $("hapus-semua").addEventListener("click", async () => {

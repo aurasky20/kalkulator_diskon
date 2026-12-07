@@ -11,8 +11,17 @@
 </head>
 <body>
   <header class="atas">
-    <h1>Kalkulator Diskon</h1>
-    <p>Hasilnya langsung muncul saat Anda mengetik.</p>
+    <div>
+      <h1>Kalkulator Diskon</h1>
+      <p>Hasilnya langsung muncul saat Anda mengetik.</p>
+    </div>
+    <button type="button" class="tombol-riwayat" id="buka-riwayat" aria-label="Buka riwayat"
+            aria-expanded="false" aria-controls="panel-riwayat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/>
+      </svg>
+      <span class="lencana" id="jumlah-riwayat" hidden></span>
+    </button>
   </header>
 
   <main class="tata-letak">
@@ -85,15 +94,22 @@
       </div>
     </section>
 
-    <section class="kartu riwayat" aria-labelledby="judul-riwayat">
-      <div class="kepala-riwayat">
-        <h2 id="judul-riwayat">Riwayat</h2>
+  </main>
+
+  <div class="tirai" id="tirai"></div>
+  <aside class="panel-riwayat" id="panel-riwayat" aria-labelledby="judul-riwayat" inert>
+    <div class="kepala-riwayat">
+      <h2 id="judul-riwayat">Riwayat</h2>
+      <div class="aksi-kepala">
         <button type="button" class="tombol-teks" id="hapus-semua" hidden>Hapus semua</button>
+        <!-- <button type="button" class="tutup" id="tutup-riwayat" aria-label="Tutup riwayat">&times;</button> -->
       </div>
+    </div>
+    <div class="isi-riwayat">
       <p class="kosong" id="riwayat-kosong">Belum ada riwayat. Simpan hasil perhitungan agar muncul di sini.</p>
       <ul class="daftar-riwayat" id="daftar-riwayat"></ul>
-    </section>
-  </main>
+    </div>
+  </aside>
 
   <script src="script.js"></script>
 </body>
