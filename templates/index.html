@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kalkulator Diskon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="atas">
+    <h1>Kalkulator Diskon</h1>
+    <p>Hasilnya langsung muncul saat Anda mengetik.</p>
+  </header>
+
+  <main class="tata-letak">
+    <section class="kartu formulir" aria-labelledby="judul-form">
+      <h2 id="judul-form">Data belanja</h2>
+
+      <div class="bidang">
+        <span class="label" id="label-jenis">Jenis diskon</span>
+        <div class="segmen" role="radiogroup" aria-labelledby="label-jenis">
+          {% for j in jenis %}
+          <label>
+            <input type="radio" name="jenis" value="{{ j.kode }}" data-satuan="{{ j.satuan }}" {{ 'checked' if loop.first }}>
+            <span>{{ j.label }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="bidang">
+        <label class="label" for="harga">Harga awal</label>
+        <div class="masukan">
+          <span class="awalan">Rp</span>
+          <input id="harga" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+        </div>
+      </div>
+
+      <div class="bidang">
+        <label class="label" for="nilai">Besar diskon</label>
+        <div class="masukan">
+          <span class="awalan" id="awalan-nilai" hidden>Rp</span>
+          <input id="nilai" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+          <span class="akhiran" id="akhiran-nilai">%</span>
+        </div>
+        <div class="pilihan-cepat" id="pilihan-cepat" aria-label="Pilihan cepat"></div>
+      </div>
+
+      <div class="bidang">
+        <label class="label" for="mata-uang">Tampilkan juga dalam</label>
+        <select id="mata-uang">
+          <option value="IDR">Rupiah saja</option>
+          {% for kode, nama in mata_uang.items() %}
+          <option value="{{ kode }}">{{ nama }} ({{ kode }})</option>
+          {% endfor %}
+        </select>
+      </div>
+    </section>
+
+    <section class="kartu struk" aria-labelledby="judul-hasil" aria-live="polite">
+      <h2 id="judul-hasil">Hasil</h2>
+
+      <p class="kosong" id="kosong">Isi harga awal dan besar diskon untuk melihat harga akhir.</p>
+      <p class="galat" id="galat" role="alert" hidden></p>
+
+      <div id="isi" hidden>
+        <p class="harga-akhir-label">Harga akhir</p>
+        <p class="harga-akhir" id="harga-akhir"></p>
+        <p class="konversi" id="konversi" hidden></p>
+
+        <dl class="rincian">
+          <div><dt>Harga awal</dt><dd id="r-harga"></dd></div>
+          <div><dt id="r-diskon-label">Diskon</dt><dd id="r-diskon"></dd></div>
+          <div class="hemat"><dt>Anda hemat</dt><dd id="r-hemat"></dd></div>
+        </dl>
+
+        <div class="aksi">
+          <button type="button" class="tombol" id="simpan">Simpan ke riwayat</button>
+          <span class="status" id="status" role="status"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="kartu riwayat" aria-labelledby="judul-riwayat">
+      <div class="kepala-riwayat">
+        <h2 id="judul-riwayat">Riwayat</h2>
+        <button type="button" class="tombol-teks" id="hapus-semua" hidden>Hapus semua</button>
+      </div>
+      <p class="kosong" id="riwayat-kosong">Belum ada riwayat. Simpan hasil perhitungan agar muncul di sini.</p>
+      <ul class="daftar-riwayat" id="daftar-riwayat"></ul>
+    </section>
+  </main>
+
+  <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

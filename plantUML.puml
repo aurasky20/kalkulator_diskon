@@ -1,0 +1,62 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+
+package "Factory Method" {
+  abstract class FactoryDiskon <<Creator>> {
+    + {abstract} buat_kalkulator() : KalkulatorDiskon
+    + hitung(harga, nilai) : HasilDiskon
+  }
+  class FactoryPersentase <<ConcreteCreator>> {
+    + buat_kalkulator() : KalkulatorDiskon
+  }
+  class FactoryNominal <<ConcreteCreator>> {
+    + buat_kalkulator() : KalkulatorDiskon
+  }
+}
+
+package "Template Method" {
+  abstract class KalkulatorDiskon <<AbstractClass / Product>> {
+    + hitung(harga, nilai) : HasilDiskon
+    + validasi_harga(harga)
+    + batasi_potongan(harga, potongan)
+    + {abstract} validasi_nilai(nilai)
+    + {abstract} hitung_potongan(harga, nilai)
+    + {abstract} jelaskan_potongan(harga, nilai, potongan)
+  }
+  class KalkulatorPersentase <<ConcreteClass>> {
+    + validasi_nilai(nilai)
+    + hitung_potongan(harga, nilai)
+    + jelaskan_potongan(harga, nilai, potongan)
+  }
+  class KalkulatorNominal <<ConcreteClass>> {
+    + validasi_nilai(nilai)
+    + hitung_potongan(harga, nilai)
+    + jelaskan_potongan(harga, nilai, potongan)
+  }
+}
+
+FactoryDiskon <|-- FactoryPersentase
+FactoryDiskon <|-- FactoryNominal
+KalkulatorDiskon <|-- KalkulatorPersentase
+KalkulatorDiskon <|-- KalkulatorNominal
+
+FactoryDiskon ..> KalkulatorDiskon : <<create>>
+FactoryPersentase ..> KalkulatorPersentase : <<create>>
+FactoryNominal ..> KalkulatorNominal : <<create>>
+
+note right of FactoryDiskon::hitung
+  memanggil buat_kalkulator(),
+  lalu kalkulator.hitung()
+end note
+
+note right of KalkulatorDiskon::hitung
+  **Template method**, urutan tetap:
+  1. validasi_harga()
+  2. validasi_nilai()
+  3. hitung_potongan()
+  4. batasi_potongan()  (hook)
+  5. harga_akhir = harga - potongan
+end note
+@enduml
