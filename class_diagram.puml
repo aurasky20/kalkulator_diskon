@@ -1,0 +1,48 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+
+abstract class FactoryDiskon <<Creator>> {
+  + {abstract} buat_kalkulator()
+  + hitung(harga, nilai)
+}
+class FactoryPersentase <<ConcreteCreator>> {
+  + buat_kalkulator()
+}
+class FactoryNominal <<ConcreteCreator>> {
+  + buat_kalkulator()
+}
+
+abstract class KalkulatorDiskon <<AbstractClass>> {
+  + hitung(harga, nilai)
+  + validasi_harga(harga)
+  + {abstract} validasi_nilai(nilai)
+  + {abstract} hitung_potongan(harga, nilai)
+}
+class KalkulatorPersentase <<ConcreteClass>> {
+  + validasi_nilai(nilai)
+  + hitung_potongan(harga, nilai)
+}
+class KalkulatorNominal <<ConcreteClass>> {
+  + validasi_nilai(nilai)
+  + hitung_potongan(harga, nilai)
+}
+
+FactoryDiskon <|-- FactoryPersentase
+FactoryDiskon <|-- FactoryNominal
+KalkulatorDiskon <|-- KalkulatorPersentase
+KalkulatorDiskon <|-- KalkulatorNominal
+FactoryDiskon ..> KalkulatorDiskon : <<create>>
+FactoryPersentase ..> KalkulatorPersentase : <<create>>
+FactoryNominal ..> KalkulatorNominal : <<create>>
+
+note right of KalkulatorDiskon::hitung
+  Template method, urutan tetap:
+  1. validasi_harga()
+  2. validasi_nilai()
+  3. hitung_potongan()
+  4. potongan = min(potongan, harga)
+  5. harga_akhir = harga - potongan
+end note
+@enduml

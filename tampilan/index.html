@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="atas">
@@ -22,12 +22,8 @@
       <div class="bidang">
         <span class="label" id="label-jenis">Jenis diskon</span>
         <div class="segmen" role="radiogroup" aria-labelledby="label-jenis">
-          {% for j in jenis %}
-          <label>
-            <input type="radio" name="jenis" value="{{ j.kode }}" data-satuan="{{ j.satuan }}" {{ 'checked' if loop.first }}>
-            <span>{{ j.label }}</span>
-          </label>
-          {% endfor %}
+          <label><input type="radio" name="jenis" value="persen" checked><span>Persentase</span></label>
+          <label><input type="radio" name="jenis" value="nominal"><span>Nominal</span></label>
         </div>
       </div>
 
@@ -53,9 +49,14 @@
         <label class="label" for="mata-uang">Tampilkan juga dalam</label>
         <select id="mata-uang">
           <option value="IDR">Rupiah saja</option>
-          {% for kode, nama in mata_uang.items() %}
-          <option value="{{ kode }}">{{ nama }} ({{ kode }})</option>
-          {% endfor %}
+          <option value="USD">Dolar AS (USD)</option>
+          <option value="EUR">Euro (EUR)</option>
+          <option value="SGD">Dolar Singapura (SGD)</option>
+          <option value="MYR">Ringgit Malaysia (MYR)</option>
+          <option value="JPY">Yen Jepang (JPY)</option>
+          <option value="GBP">Poundsterling (GBP)</option>
+          <option value="AUD">Dolar Australia (AUD)</option>
+          <option value="SAR">Riyal Saudi (SAR)</option>
         </select>
       </div>
     </section>
@@ -94,6 +95,6 @@
     </section>
   </main>
 
-  <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="script.js"></script>
 </body>
 </html>

@@ -1,52 +1,32 @@
-"""Factory Method Pattern.
-
-`FactoryDiskon` adalah creator: `buat_kalkulator()` adalah factory method yang
-diimplementasikan oleh tiap subclass untuk membuat kalkulator yang sesuai.
-Kode pemanggil (Flask) tidak pernah membuat kalkulator secara langsung.
-"""
+"""FACTORY METHOD: subclass menentukan kalkulator mana yang dibuat."""
 from abc import ABC, abstractmethod
 
-from .calculators import (
-    DiskonError,
-    HasilDiskon,
-    KalkulatorDiskon,
-    KalkulatorNominal,
-    KalkulatorPersentase,
-)
+from .calculators import DiskonError, KalkulatorNominal, KalkulatorPersentase
 
 
 class FactoryDiskon(ABC):
     @abstractmethod
-    def buat_kalkulator(self) -> KalkulatorDiskon:
-        """Factory method."""
+    def buat_kalkulator(self):                 # <- factory method
+        ...
 
-    def hitung(self, harga, nilai) -> HasilDiskon:
+    def hitung(self, harga, nilai):
         return self.buat_kalkulator().hitung(harga, nilai)
 
 
 class FactoryPersentase(FactoryDiskon):
-    def buat_kalkulator(self) -> KalkulatorDiskon:
+    def buat_kalkulator(self):
         return KalkulatorPersentase()
 
 
 class FactoryNominal(FactoryDiskon):
-    def buat_kalkulator(self) -> KalkulatorDiskon:
+    def buat_kalkulator(self):
         return KalkulatorNominal()
 
 
-_FACTORY = {
-    KalkulatorPersentase.kode: FactoryPersentase,
-    KalkulatorNominal.kode: FactoryNominal,
-}
-_KALKULATOR = (KalkulatorPersentase, KalkulatorNominal)
+FACTORY = {"persen": FactoryPersentase, "nominal": FactoryNominal}
 
 
-def dapatkan_factory(jenis: str) -> FactoryDiskon:
-    try:
-        return _FACTORY[jenis]()
-    except (KeyError, TypeError):
-        raise DiskonError("Jenis diskon tidak dikenal.") from None
-
-
-def daftar_jenis() -> list:
-    return [{"kode": k.kode, "label": k.label, "satuan": k.satuan} for k in _KALKULATOR]
+def dapatkan_factory(jenis):
+    if not isinstance(jenis, str) or jenis not in FACTORY:
+        raise DiskonError("Jenis diskon tidak dikenal.")
+    return FACTORY[jenis]()

@@ -1,10 +1,7 @@
 import unittest
-from decimal import Decimal
 
-from patterns import (
-    DiskonError, FactoryNominal, FactoryPersentase, KalkulatorNominal,
-    KalkulatorPersentase, dapatkan_factory,
-)
+from patterns.calculators import DiskonError, KalkulatorNominal, KalkulatorPersentase
+from patterns.factories import FactoryNominal, FactoryPersentase, dapatkan_factory
 
 
 class TestFactoryMethod(unittest.TestCase):
@@ -15,36 +12,27 @@ class TestFactoryMethod(unittest.TestCase):
         self.assertIsInstance(FactoryNominal().buat_kalkulator(), KalkulatorNominal)
 
     def test_jenis_tidak_dikenal(self):
-        with self.assertRaises(DiskonError):
-            dapatkan_factory("bogo")
+        for jenis in ("bogo", None, ["persen"]):
+            with self.assertRaises(DiskonError):
+                dapatkan_factory(jenis)
 
 
 class TestTemplateMethod(unittest.TestCase):
     def test_persentase(self):
-        h = dapatkan_factory("persen").hitung("200000", "25")
-        self.assertEqual(h.potongan, Decimal("50000.00"))
-        self.assertEqual(h.harga_akhir, Decimal("150000.00"))
-        self.assertEqual(h.persen_hemat, Decimal("25.00"))
-        self.assertEqual(len(h.langkah), 3)
+        h = dapatkan_factory("persen").hitung(200000, 25)
+        self.assertEqual((h["potongan"], h["harga_akhir"], h["persen_hemat"]), (50000, 150000, 25))
 
     def test_nominal(self):
-        h = dapatkan_factory("nominal").hitung(100000, 15000)
-        self.assertEqual(h.harga_akhir, Decimal("85000.00"))
+        self.assertEqual(dapatkan_factory("nominal").hitung(100000, 15000)["harga_akhir"], 85000)
 
-    def test_nominal_dibatasi_harga(self):
-        h = dapatkan_factory("nominal").hitung(10000, 50000)
-        self.assertEqual(h.harga_akhir, Decimal("0.00"))
-        self.assertEqual(len(h.langkah), 4)
+    def test_potongan_dibatasi_harga(self):
+        self.assertEqual(dapatkan_factory("nominal").hitung(10000, 50000)["harga_akhir"], 0)
 
     def test_validasi(self):
-        for jenis, harga, nilai in [
-            ("persen", 1000, 101), ("persen", 1000, -1), ("nominal", 1000, -5),
-            ("persen", 0, 10), ("persen", "abc", 10), ("persen", 1000, ""),
-            ("persen", "NaN", 10), ("persen", True, 10),
-        ]:
-            with self.subTest(jenis=jenis, harga=harga, nilai=nilai):
-                with self.assertRaises(DiskonError):
-                    dapatkan_factory(jenis).hitung(harga, nilai)
+        for jenis, harga, nilai in [("persen", 1000, 101), ("persen", 1000, -1),
+                                    ("nominal", 1000, -5), ("persen", 0, 10)]:
+            with self.assertRaises(DiskonError):
+                dapatkan_factory(jenis).hitung(harga, nilai)
 
 
 if __name__ == "__main__":

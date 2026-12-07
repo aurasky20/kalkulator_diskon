@@ -80,10 +80,6 @@ select:focus-visible { outline: none; border-color: var(--aksen); }
 .rincian dd { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
 .rincian .hemat dd { color: var(--potong); }
 
-.langkah { margin-top: 14px; }
-.langkah summary { cursor: pointer; font-weight: 600; color: var(--aksen); }
-.langkah ol { margin-top: 8px; padding-left: 20px; color: var(--tinta-lembut); font-size: 0.925rem; }
-.langkah li + li { margin-top: 4px; }
 
 .aksi { margin-top: 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .tombol { background: var(--aksen); color: #fff; border: 0; border-radius: 10px; padding: 11px 18px; font-weight: 700; cursor: pointer; transition: background .15s; }

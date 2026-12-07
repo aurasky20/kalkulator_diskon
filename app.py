@@ -1,35 +1,45 @@
+import math
 import os
-from decimal import Decimal, ROUND_HALF_UP
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, request
 
-from patterns import DiskonError, dapatkan_factory, daftar_jenis
+from patterns.calculators import DiskonError
+from patterns.factories import dapatkan_factory
 from services import currency
 from services.riwayat import Riwayat
 
-app = Flask(__name__, instance_relative_config=True)
+# Folder "tampilan" berisi index.html, style.css, dan script.js
+app = Flask(__name__, static_folder="tampilan", static_url_path="", instance_relative_config=True)
 os.makedirs(app.instance_path, exist_ok=True)
 riwayat = Riwayat(os.path.join(app.instance_path, "riwayat.db"))
 
 
-def _proses(data: dict):
-    """Hitung diskon lewat factory, lalu tambahkan konversi bila diminta."""
+def ke_angka(x, nama):
+    try:
+        n = float(x)
+    except (TypeError, ValueError):
+        raise DiskonError(f"{nama} harus berupa angka.") from None
+    if isinstance(x, bool) or not math.isfinite(n):
+        raise DiskonError(f"{nama} harus berupa angka.")
+    return n
+
+
+def proses(data):
     if not isinstance(data, dict):
         raise DiskonError("Permintaan tidak valid.")
-    hasil = dapatkan_factory(data.get("jenis", "")).hitung(data.get("harga"), data.get("nilai"))
-    keluaran = hasil.ke_dict()
+    factory = dapatkan_factory(data.get("jenis"))
+    hasil = factory.hitung(ke_angka(data.get("harga"), "Harga awal"),
+                           ke_angka(data.get("nilai"), "Besar diskon"))
 
-    kode = (data.get("mata_uang") or "IDR").upper()
-    keluaran["konversi"] = None
+    kode = str(data.get("mata_uang") or "IDR").upper()
+    hasil["konversi"] = None
     if kode != "IDR":
         if kode not in currency.MATA_UANG:
             raise DiskonError("Mata uang tidak didukung.")
         info = currency.konversi(kode)
-        kurs = Decimal(str(info["kurs"]))
-        info["harga_akhir"] = float((hasil.harga_akhir * kurs).quantize(Decimal("0.01"), ROUND_HALF_UP))
-        info["potongan"] = float((hasil.potongan * kurs).quantize(Decimal("0.01"), ROUND_HALF_UP))
-        keluaran["konversi"] = info
-    return keluaran
+        info["harga_akhir"] = round(hasil["harga_akhir"] * info["kurs"], 2)
+        hasil["konversi"] = info
+    return hasil
 
 
 @app.errorhandler(DiskonError)
@@ -39,12 +49,12 @@ def galat_diskon(e):
 
 @app.get("/")
 def beranda():
-    return render_template("index.html", jenis=daftar_jenis(), mata_uang=currency.MATA_UANG)
+    return app.send_static_file("index.html")
 
 
 @app.post("/api/hitung")
 def api_hitung():
-    return jsonify(_proses(request.get_json(silent=True)))
+    return jsonify(proses(request.get_json(silent=True)))
 
 
 @app.get("/api/riwayat")
@@ -54,13 +64,9 @@ def api_riwayat():
 
 @app.post("/api/riwayat")
 def api_simpan():
-    hasil = _proses(request.get_json(silent=True))
-    konversi = hasil["konversi"]
-    item = riwayat.tambah(
-        hasil,
-        mata_uang=konversi["kode"] if konversi else None,
-        harga_akhir_konversi=konversi["harga_akhir"] if konversi else None,
-    )
+    hasil = proses(request.get_json(silent=True))
+    k = hasil["konversi"]
+    item = riwayat.tambah(hasil, k["kode"] if k else None, k["harga_akhir"] if k else None)
     return jsonify(item), 201
 
 
