@@ -229,7 +229,6 @@ $("simpan").addEventListener("click", () => {
 
 $("buka-riwayat").addEventListener("click", () => { aturPanel(true); $("tutup-riwayat").focus(); });
 const tutupPanel = () => { aturPanel(false); $("buka-riwayat").focus(); };
-// $("tutup-riwayat").addEventListener("click", tutupPanel);
 $("tirai").addEventListener("click", tutupPanel);
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && $("panel-riwayat").classList.contains("terbuka")) tutupPanel();
