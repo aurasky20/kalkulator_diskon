@@ -1,17 +1,13 @@
 import math
-import os
 
 from flask import Flask, jsonify, request
 
 from patterns.calculators import DiskonError
 from patterns.factories import dapatkan_factory
 from services import currency
-from services.riwayat import Riwayat
 
 # Folder "tampilan" berisi index.html, style.css, dan script.js
-app = Flask(__name__, static_folder="tampilan", static_url_path="", instance_relative_config=True)
-os.makedirs(app.instance_path, exist_ok=True)
-riwayat = Riwayat(os.path.join(app.instance_path, "riwayat.db"))
+app = Flask(__name__, static_folder="tampilan", static_url_path="")
 
 
 def ke_angka(x, nama):
@@ -55,32 +51,6 @@ def beranda():
 @app.post("/api/hitung")
 def api_hitung():
     return jsonify(proses(request.get_json(silent=True)))
-
-
-@app.get("/api/riwayat")
-def api_riwayat():
-    return jsonify(riwayat.daftar())
-
-
-@app.post("/api/riwayat")
-def api_simpan():
-    hasil = proses(request.get_json(silent=True))
-    k = hasil["konversi"]
-    item = riwayat.tambah(hasil, k["kode"] if k else None, k["harga_akhir"] if k else None)
-    return jsonify(item), 201
-
-
-@app.delete("/api/riwayat/<int:id_>")
-def api_hapus(id_):
-    if not riwayat.hapus(id_):
-        return jsonify(galat="Riwayat tidak ditemukan."), 404
-    return "", 204
-
-
-@app.delete("/api/riwayat")
-def api_kosongkan():
-    riwayat.kosongkan()
-    return "", 204
 
 
 if __name__ == "__main__":

@@ -5,7 +5,16 @@ const mataUang = (n, kode) => new Intl.NumberFormat("id-ID", { style: "currency"
 const waktu = (iso) => new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 
 const PILIHAN = { persen: [5, 10, 20, 30, 50], nominal: [10000, 20000, 50000, 100000] };
-let payload = null, timer = null, kontrol = null;
+let payload = null, hasilTerakhir = null, timer = null, kontrol = null;
+
+// ---------- Penyimpanan riwayat (di browser, per perangkat) ----------
+const KUNCI = "riwayat-diskon";
+function bacaRiwayat() {
+  try { return JSON.parse(localStorage.getItem(KUNCI)) || []; } catch { return []; }
+}
+function tulisRiwayat(data) {
+  try { localStorage.setItem(KUNCI, JSON.stringify(data.slice(0, 50))); return true; } catch { return false; }
+}
 
 // ---------- API ----------
 async function api(url, metode = "GET", data, signal) {
@@ -51,6 +60,7 @@ function tampilkan(kosong, galat, isi) {
 }
 
 function tampilkanHasil(h) {
+  hasilTerakhir = h;
   tampilkan(false, false, true);
   $("status").textContent = "";
   $("harga-akhir").textContent = rupiah(h.harga_akhir);
@@ -85,7 +95,7 @@ async function perbarui() {
   }
 }
 
-const tunda = () => { clearTimeout(timer); timer = setTimeout(perbarui, 200); };
+const tunda = () => { hasilTerakhir = null; clearTimeout(timer); timer = setTimeout(perbarui, 200); };
 
 // ---------- Jenis diskon & pilihan cepat ----------
 function aturJenis(kosongkan) {
@@ -143,16 +153,15 @@ function buatItem(item) {
   aksi.className = "tombol-item";
   aksi.append(
     buatTombol("Pakai lagi", "", () => isiForm(item)),
-    buatTombol("Hapus", "hapus", async () => { await api(`/api/riwayat/${item.id}`, "DELETE"); muatRiwayat(); }),
+    buatTombol("Hapus", "hapus", () => { tulisRiwayat(bacaRiwayat().filter((x) => x.id !== item.id)); muatRiwayat(); }),
   );
 
   li.append(utama, kecil, w, aksi);
   return li;
 }
 
-async function muatRiwayat() {
-  let data = [];
-  try { data = await api("/api/riwayat"); } catch { /* biarkan kosong */ }
+function muatRiwayat() {
+  const data = bacaRiwayat();
   $("daftar-riwayat").replaceChildren(...data.map(buatItem));
   $("riwayat-kosong").hidden = data.length > 0;
   $("hapus-semua").hidden = data.length === 0;
@@ -203,31 +212,32 @@ $("pilihan-cepat").addEventListener("click", (e) => {
   perbarui();
 });
 
-$("simpan").addEventListener("click", async () => {
-  if (!payload) return;
-  $("simpan").disabled = true;
-  try {
-    await api("/api/riwayat", "POST", payload);
-    $("status").textContent = "Tersimpan di riwayat.";
-    muatRiwayat();
-  } catch (e) {
-    $("status").textContent = e.message;
-  } finally {
-    $("simpan").disabled = false;
-  }
+$("simpan").addEventListener("click", () => {
+  const h = hasilTerakhir;
+  if (!h) return;
+  const item = {
+    id: Date.now(), waktu: new Date().toISOString(),
+    jenis: h.jenis, label: h.label, harga_awal: h.harga_awal, nilai_diskon: h.nilai_diskon,
+    potongan: h.potongan, harga_akhir: h.harga_akhir,
+    mata_uang: h.konversi ? h.konversi.kode : null,
+    harga_akhir_konversi: h.konversi ? h.konversi.harga_akhir : null,
+  };
+  const ok = tulisRiwayat([item, ...bacaRiwayat()]);
+  $("status").textContent = ok ? "Tersimpan di riwayat." : "Browser menolak menyimpan riwayat.";
+  muatRiwayat();
 });
 
 $("buka-riwayat").addEventListener("click", () => { aturPanel(true); $("tutup-riwayat").focus(); });
 const tutupPanel = () => { aturPanel(false); $("buka-riwayat").focus(); };
-// $("tutup-riwayat").addEventListener("click", tutupPanel);
+$("tutup-riwayat").addEventListener("click", tutupPanel);
 $("tirai").addEventListener("click", tutupPanel);
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && $("panel-riwayat").classList.contains("terbuka")) tutupPanel();
 });
 
-$("hapus-semua").addEventListener("click", async () => {
+$("hapus-semua").addEventListener("click", () => {
   if (!confirm("Hapus semua riwayat perhitungan?")) return;
-  await api("/api/riwayat", "DELETE");
+  tulisRiwayat([]);
   muatRiwayat();
 });
 
